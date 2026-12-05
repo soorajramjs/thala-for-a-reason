@@ -37,7 +37,7 @@ export async function GET(req: Request) {
               <div style={{ flex: 1.15, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "40px 36px 36px 48px" }}>
                 <div style={{ display: "flex", fontSize: 24, letterSpacing: 4, color: "#f2c94c" }}>THALADARSHAN · CH 07</div>
                 <div style={{ display: "flex", flexDirection: "column" }}>
-                  {run && <div style={{ display: "flex", fontSize: 34, marginBottom: 10 }}>{`“${run.input}”`}</div>}
+                  {run && <div style={{ display: "flex", fontSize: 34, marginBottom: 10 }}>{`“${run.input}” = ${run.N.toLocaleString("en-IN")}`}</div>}
                   <div style={{ display: "flex", fontSize: 64, fontWeight: 700, lineHeight: 1, color: run && !run.won ? "#ffb4a8" : "#f2c94c" }}>{verdict}</div>
                   <div style={{ display: "flex", fontSize: 24, marginTop: 18, lineHeight: 1.35, color: "#d9d6c4" }}>{detail.slice(0, 150)}</div>
                 </div>

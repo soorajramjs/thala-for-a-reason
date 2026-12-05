@@ -36,7 +36,8 @@ Add an entry to `METHODS` in `src/engine/methods.ts`:
 ```
 
 - Return `null` when the method doesn't fit the input (e.g. a log of 0).
-- `value` must come from real maths on the input. If it is exactly 7, the run ends there.
+- A method gets `{ N, d, words }`: the one number, its digits, and its English name. Work only from those.
+- `value` must come from real maths on N. If it is exactly 7, the run ends there.
 - Add a plain-English note for it in `src/engine/about.ts` (one or two sentences on the idea behind it).
 
 ## Memes

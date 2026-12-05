@@ -41,7 +41,7 @@ export default function Thaladarshan({ initial }: { initial: string }) {
   const timers = useRef<number[]>([]);
   const beep = useBeeper(sound);
 
-  const per = run ? MINUTE / Math.max(run.planned, 1) : 3000;
+  const per = run ? Math.min(MINUTE / Math.max(run.planned, 1), 3500) : 3000; // ~3s a method, never slower
   const idx = run ? Math.min(Math.floor(t / per), run.steps.length - 1) : -1;
   const frac = run ? Math.min((t - idx * per) / per, 1) : 0;
 
@@ -183,6 +183,14 @@ export default function Thaladarshan({ initial }: { initial: string }) {
                   </header>
                   <div className="bulletin-body">
                     <div className="log" ref={logRef} aria-live="polite">
+                      <article className="entry origin">
+                        <div className="entry-head">
+                          <span className="entry-n">00</span>
+                          <span className="entry-name">Turn the input into one number</span>
+                          <span className="entry-res">= {run.N.toLocaleString("en-IN")}</span>
+                        </div>
+                        {run.origin.map((l, i) => <div key={i} className="entry-line">{l}</div>)}
+                      </article>
                       {visible.map(({ s, chars, done }, i) => {
                         let left = chars;
                         return (
@@ -333,6 +341,9 @@ export default function Thaladarshan({ initial }: { initial: string }) {
             <h2>Thala for a reason.</h2>
             <p className="how-label">How “{run.input}” reached 7 (method {run.steps.length} of {run.planned})</p>
             <div className="how">
+              <div className="how-origin">
+                {run.origin.map((l, i) => <div key={i} className="how-line">{l}</div>)}
+              </div>
               <div className="how-name">{run.hit.name}</div>
               {run.hit.lines.map((l, i) => <div key={i} className="how-line">{l}</div>)}
               <div className="how-seven">= 7</div>
@@ -343,7 +354,7 @@ export default function Thaladarshan({ initial }: { initial: string }) {
                 <p>{run.hit.about}</p>
               </div>
             )}
-            {run.steps.length > 1 && <Tried steps={run.steps.slice(0, -1)} label={`Before that, ${run.steps.length - 1} methods missed. The maths behind each`} />}
+            {run.steps.length > 1 && <Tried steps={run.steps.slice(0, -1)} label={`Before that, ${run.steps.length - 1} method${run.steps.length === 2 ? "" : "s"} missed. The maths behind each`} />}
             <ShareBar run={run} />
             <button className="linklike" onClick={() => setShowWorking((v) => !v)}>
               {showWorking ? "Back to the meme" : "See the full working on screen"}
@@ -355,7 +366,7 @@ export default function Thaladarshan({ initial }: { initial: string }) {
           <div className="verdict lost">
             <h2>Not Thala.</h2>
             <p>
-              Despite {despiteList(run.steps)}, “{run.input}” is not Thala. Maybe that is also for a reason.
+              “{run.input}” is {run.N.toLocaleString("en-IN")}. Despite {despiteList(run.steps)}, {run.N.toLocaleString("en-IN")} would not become 7. This is not Thala. Maybe that is also for a reason.
             </p>
             {run.cricket && (
               <p className="cricket">

@@ -258,3 +258,8 @@ button, input { font: inherit; }
 .tried li { margin-bottom: 8px; }
 .tried li p { margin: 2px 0 0; font-family: var(--serif); font-size: 13px; line-height: 1.5; opacity: 0.9; }
 .tried-res { color: #e8d8b8; }
+
+/* ── Step 00: the input becomes one number ───────────── */
+.entry.origin { background: rgba(242, 201, 76, 0.1); border-bottom: 1px solid var(--gold); }
+.entry.origin .entry-res { color: var(--gold); font-size: 16px; }
+.how-origin { color: var(--cap-dim); border-bottom: 1px dashed rgba(243, 239, 217, 0.25); padding-bottom: 6px; margin-bottom: 8px; font-size: 14px; }

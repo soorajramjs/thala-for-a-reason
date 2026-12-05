@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-2a211a?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16">
   <img src="https://img.shields.io/badge/runs%20on-Vercel%20Hobby-2a211a?style=flat-square&logo=vercel&logoColor=white" alt="Runs on Vercel Hobby">
   <img src="https://img.shields.io/badge/AI%20calls-0-7a1f1f?style=flat-square" alt="AI calls: zero">
-  <img src="https://img.shields.io/badge/methods-75-f2c94c?style=flat-square" alt="75 maths methods">
+  <img src="https://img.shields.io/badge/methods-67-f2c94c?style=flat-square" alt="67 maths methods">
 </p>
 
 <p align="center">
@@ -46,7 +46,7 @@ Most people never meet Kaprekar's constant, Euler's bridges, the birthday parado
 
 - **Complex to simple.** Every run opens with famous problems and calculus, then falls back to powers and logs, number games, and finally plain counting. Most wins (about 4 in 7) now come from a famous theorem, not from counting letters.
 - **"How it reached 7" is the real output.** It shows the full working of the method that hit, then *the maths behind it* in plain words.
-- **Every method has a note.** All 75 carry a one- or two-line explanation (`src/engine/about.ts`), for example:
+- **Every method has a note.** All 67 carry a one- or two-line explanation (`src/engine/about.ts`), for example:
   - **Kaprekar's routine:** sort a 4-digit number's digits big-to-small, subtract small-to-big, and you always reach 6174 in at most 7 rounds. D. R. Kaprekar, an Indian school teacher, found it in 1949.
   - **Taylor series:** build eˣ from 1 + x + x²/2! + … At x = 2, stopping after the x⁴ term gives exactly 7.
   - **Seven Bridges of Königsberg:** Euler proved the walk impossible in 1736, and invented graph theory doing it.
@@ -60,7 +60,7 @@ The joke only works if the maths is real. Anyone can open `src/engine/methods.ts
 
 ## Caveats
 
-- **About 1 input in 4 is not Thala.** That's on purpose. Each run uses 19 of the 75 methods, tuned so the not-Thala ending turns up often enough to be funny.
+- **About 1 input in 4 is not Thala.** That's on purpose. Each run uses 19 of the 67 methods, tuned so the not-Thala ending turns up often enough to be funny.
 - **Complex-first means quicker wins.** Famous problems hit 7 fairly often, so the median win now lands around method 4 (about 13 seconds), not halfway through the minute.
 - **"Assume" means assume.** Tier E bends famous problems with an assumption it states openly, e.g. "assume every repeated letter is a bridge".
 - **The cricketer list is hand-made.** Shirt numbers were checked against Wikipedia on 5 Dec 2026.
@@ -75,7 +75,10 @@ The joke only works if the maths is real. Anyone can open `src/engine/methods.ts
   </picture>
 </p>
 
-- The input seeds the run, so the same input always gives the same proof.
+- **Step 00: your input becomes one number.** Letters count as their alphabet position (A=1 … Z=26) and digits as themselves, all added up: "Sooraj Ram" → 110, "Ram7" → 39, a phone number → its digit sum. A plain number up to 10 lakh ("183", "2026") stays as it is.
+- **Then every method works on that one number.** 110 goes through Goldbach, Euler's totient, primes, logs and digit games, so the whole run is one story you can follow. For example: 110 → its divisors 1 + 2 + 5 + 10 + 11 + 22 + 55 = 106 → 1 + 0 + 6 = 7.
+- **If the input already comes to 7** ("7", or just "G"), it's Thala on the spot.
+- The input also picks which 19 of the 67 methods run, so the same input always gives the same proof.
 - Methods run from complex to simple, across five tiers: **famous problems → calculus → powers and logs → number games → text**.
 - A result within 0.05 of 7 is **umpire's call**. The antenna wobbles, the screen goes to snow, and it doesn't count.
 
@@ -84,8 +87,8 @@ The joke only works if the maths is real. Anyone can open `src/engine/methods.ts
 | | |
 |---|---|
 | **One screen, all the working.** Every method is typed out line by line, with ✗, ≈ or ✓ | **How it reached 7.** The winning method's full working and the maths behind it, under the meme |
-| **75 plain-English maths notes.** One per method, from Euler's totient to Scrabble scoring | **Complex to simple.** Famous theorems first, counting letters last |
-| **75 real methods.** Morse, Scrabble, Nokia T9, Collatz, Taylor series, determinants, Goldbach, Ramanujan's 1729 | **Not-Thala ending.** Colour bars, "Despite all this…", your closest number and the cricketer who wore it |
+| **67 plain-English maths notes.** One per method, from Euler's totient to happy numbers | **Complex to simple.** Famous theorems first, counting letters last |
+| **67 real methods on one number.** Goldbach, perfect numbers, Collatz, Taylor series, Roman numerals, Morse, Ramanujan's 1729 | **Not-Thala ending.** Colour bars, "Despite all this…", your closest number and the cricketer who wore it |
 | **A 1991 living room.** Rabbit-ear antenna, crochet doily, plastic flowers, THALATRON plate | **Knobs that work.** Channel replays the run; volume turns on the beeps and the 1 kHz test tone |
 | **Share links that replay.** `/?q=your input` plays the same run for a friend | **Share card.** A 1200×630 image for WhatsApp and X, drawn per result |
 | **File-photo inset.** A Dhoni photo in the corner of the bulletin, changing as the methods run | **Photo or meme.** Wins show a meme, or a credited Dhoni photo about 40% of the time |
@@ -111,7 +114,7 @@ No keys, no database. To check the hit rate after changing methods: `npx tsx scr
 
 | File | What it does |
 |---|---|
-| `src/engine/methods.ts` | The 75 proof methods, tiers A–E |
+| `src/engine/methods.ts` | The 67 proof methods, tiers A–E, all working on one number |
 | `src/engine/about.ts` | The maths behind each method, in plain words |
 | `src/engine/run.ts` | Seeds and builds a run; `LADDER` sets the order (complex to simple), `PER_TIER` the count per tier |
 | `src/engine/cricketers.ts` | Shirt numbers and famous scores for the not-Thala ending |

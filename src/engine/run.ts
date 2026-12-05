@@ -3,7 +3,7 @@
 // The same input always gives the same run, so friends can check each other's results.
 
 import { ABOUT } from "./about";
-import { METHODS, type Ctx, type Tier } from "./methods";
+import { METHODS, toWords, type Ctx, type Tier } from "./methods";
 import { cricketerFor, type CricketLink } from "./cricketers";
 import { PHOTOS, photoCredit } from "./photos";
 import { fmt, hash, rng, shuffle } from "./util";
@@ -23,6 +23,8 @@ export interface Step {
 
 export interface Run {
   input: string;
+  N: number; // the one number the input became
+  origin: string[]; // how the input became N
   steps: Step[]; // the steps actually played (stops at the first hit)
   planned: number; // how many methods were lined up for the minute
   won: boolean;
@@ -54,25 +56,40 @@ export function normalise(input: string): string {
   return input.replace(/\s+/g, " ").trim().slice(0, MAX_INPUT);
 }
 
-export function context(raw: string): Ctx {
-  const letters = [...raw.toUpperCase()].filter((ch) => /\p{L}/u.test(ch));
-  const pos = letters.map((l) => (l >= "A" && l <= "Z" ? l.charCodeAt(0) - 64 : (l.codePointAt(0)! % 26) + 1));
-  const digits = [...raw].filter((ch) => ch >= "0" && ch <= "9").map(Number);
-  let nums = digits.length >= 2 ? digits : pos;
-  if (!nums.length) nums = [...raw].map((ch) => (ch.codePointAt(0)! % 26) + 1);
-  const words = raw.split(" ").filter(Boolean);
-  return {
-    raw,
-    letters,
-    pos,
-    digits,
-    nums,
-    numsFrom: digits.length >= 2 ? "digits" : "letters",
-    words,
-    L: letters.length,
-    W: words.length,
-    S: nums.reduce((a, b) => a + b, 0),
-  };
+export interface Conversion {
+  N: number; // the one number the whole run works on
+  lines: string[]; // how the input became N, shown once at the top
+}
+
+/**
+ * Turns any input into ONE number.
+ * - A plain whole number up to 10 lakh stays as it is: "183" → 183.
+ * - Anything else adds up its letters (A=1 … Z=26) and digits: "Sooraj Ram" → 110, "Ram7" → 39.
+ */
+export function toNumber(raw: string): Conversion {
+  if (/^\d{1,7}$/.test(raw) && Number(raw) <= 1_000_000) {
+    const N = Number(raw);
+    return { N, lines: [`“${raw}” is already a number: ${fmt(N)}`] };
+  }
+  const posOf = (l: string) => (l >= "A" && l <= "Z" ? l.charCodeAt(0) - 64 : (l.codePointAt(0)! % 26) + 1);
+  let parts = [...raw.toUpperCase()]
+    .filter((ch) => /\p{L}/u.test(ch) || (ch >= "0" && ch <= "9"))
+    .map((ch) => (ch >= "0" && ch <= "9" ? { label: ch, n: Number(ch) } : { label: `${ch}=${posOf(ch)}`, n: posOf(ch) }));
+  const hasL = parts.some((p) => p.label.includes("=")), hasD = parts.some((p) => !p.label.includes("="));
+  let how = hasL && hasD ? "A=1 … Z=26, digits as they are" : hasL ? "A=1 … Z=26" : "digits";
+  if (!parts.length) {
+    // Only symbols: use character codes so the maths still has something to work on.
+    parts = [...raw].filter((ch) => ch.trim()).map((ch) => ({ label: `${ch}=${(ch.codePointAt(0)! % 26) + 1}`, n: (ch.codePointAt(0)! % 26) + 1 }));
+    how = "character codes";
+  }
+  const N = parts.reduce((a, p) => a + p.n, 0);
+  const lines = [`“${raw}” → ${parts.map((p) => p.label).join(", ")}  (${how})`];
+  if (parts.length > 1) lines.push(`${parts.map((p) => p.n).join(" + ")} = ${fmt(N)}`);
+  return { N, lines };
+}
+
+export function context(N: number): Ctx {
+  return { N, d: String(N).split("").map(Number), words: toWords(N) };
 }
 
 const isSeven = (v: number) => Math.abs(v - 7) < 1e-9;
@@ -91,11 +108,20 @@ export function despiteList(steps: Step[]): string {
 
 export function buildRun(input: string): Run {
   const raw = normalise(input);
-  const ctx = context(raw);
+  const { N, lines: origin } = toNumber(raw);
+  const ctx = context(N);
   const rand = rng(hash(raw.toLowerCase()));
   const ladder: Step[] = [];
 
-  for (const tier of LADDER) {
+  // If the input already comes to 7 ("7", "G", "BE"), no more maths is needed.
+  if (N === 7) {
+    ladder.push({
+      id: "literally-seven", tier: "A", name: "It is already 7", lines: ["No more maths needed."],
+      value: 7, shown: "7", outcome: "hit", about: ABOUT["literally-seven"] ?? "",
+    });
+  }
+
+  for (const tier of ladder.length ? [] : LADDER) {
     const pool = shuffle(METHODS.filter((m) => m.tier === tier), rand);
     let taken = 0;
     for (const m of pool) {
@@ -121,6 +147,8 @@ export function buildRun(input: string): Run {
   const inset = shuffle(PHOTOS.map((p) => `photos/${p.file}`), rand);
   return {
     input: raw,
+    N,
+    origin,
     steps,
     planned: ladder.length,
     won,
