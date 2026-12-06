@@ -263,3 +263,10 @@ button, input { font: inherit; }
 .entry.origin { background: rgba(242, 201, 76, 0.1); border-bottom: 1px solid var(--gold); }
 .entry.origin .entry-res { color: var(--gold); font-size: 16px; }
 .how-origin { color: var(--cap-dim); border-bottom: 1px dashed rgba(243, 239, 217, 0.25); padding-bottom: 6px; margin-bottom: 8px; font-size: 14px; }
+
+/* ── Super over ──────────────────────────────────────── */
+.strap-so { font-family: var(--hindi); font-size: 13px; background: var(--gold); color: #1a1208; padding: 1px 8px; white-space: nowrap; text-shadow: none; animation: blink 1s steps(2) 3; }
+.so-divider { margin: 10px 0 4px; padding: 6px 8px; background: var(--gold); color: #1a1208; font-family: var(--hindi); font-size: 13px; text-shadow: none; }
+.keep-going { margin: 14px 0 6px; padding: 12px 14px; border: 2px dashed var(--gold); border-radius: 6px; display: flex; flex-direction: column; gap: 6px; }
+.keep-going button { align-self: flex-start; background: var(--gold); color: #1a1208; border: none; border-radius: 4px; padding: 9px 16px; font-weight: 700; font-size: 16px; cursor: pointer; box-shadow: 0 3px 0 #5c3a1f; }
+.keep-going span { font-size: 13px; opacity: 0.9; }

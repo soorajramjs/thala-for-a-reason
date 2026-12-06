@@ -4,6 +4,10 @@ import { useState } from "react";
 import type { Run } from "@/engine/run";
 
 export function shareText(run: Run) {
+  if (run.superOver)
+    return run.won
+      ? `“${run.input}” failed the first ${run.superOver.from} methods, then ${run.superOver.hits.length} of ${run.superOver.total} found a 7 in the super over. Thala on appeal. Check yours:`
+      : `Despite all ${run.superOver.total} ways of real maths, “${run.input}” is not Thala. Not by any means. Check yours:`;
   return run.won
     ? `“${run.input}” = 7. ${run.hit?.name}. Thala for a reason. Check yours on Thaladarshan:`
     : `Despite ${run.steps.length} methods of real maths, “${run.input}” is not Thala. Maybe that is also for a reason. Check yours:`;

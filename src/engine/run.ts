@@ -33,6 +33,8 @@ export interface Run {
   image: string; // path under /public, without extension, e.g. "memes/win-1" or "photos/dhoni-04"
   credit?: string; // set when the image is a licensed photo
   inset: string[]; // file photos shown in the bulletin's corner, one per few methods
+  superOver?: { from: number; total: number; hits: Step[] }; // after "keep going": every remaining method, and the ones that reached 7
+  remaining: number; // methods not yet tried on this number (0 once the super over has run)
 }
 
 /** How many methods each tier gets per run. Tuned with scripts/simulate.ts for a ~25–30% "not Thala" rate. */
@@ -131,15 +133,9 @@ export function buildRun(input: string): Run {
     let taken = 0;
     for (const m of pool) {
       if (taken >= PER_TIER[tier]) break;
-      let w;
-      try {
-        w = m.run(ctx);
-      } catch {
-        w = null;
-      }
-      if (!w || !Number.isFinite(w.value)) continue;
-      const outcome: Outcome = isSeven(w.value) ? "hit" : Math.abs(w.value - 7) < CLOSE ? "close" : "miss";
-      ladder.push({ id: m.id, tier, name: m.name, lines: w.lines, value: w.value, shown: w.shown ?? fmt(w.value), outcome, about: ABOUT[m.id] ?? "" });
+      const step = tryMethod(m, ctx);
+      if (!step) continue;
+      ladder.push(step);
       taken++;
     }
   }
@@ -162,5 +158,63 @@ export function buildRun(input: string): Run {
     image,
     credit: creditFor(image),
     inset,
+    remaining: won ? 0 : applicable(ctx).filter((m) => !ladder.some((s) => s.id === m.id)).length,
+  };
+}
+
+/** Runs one method on N; null if it doesn't apply. */
+function tryMethod(m: (typeof METHODS)[number], ctx: Ctx): Step | null {
+  let w;
+  try {
+    w = m.run(ctx);
+  } catch {
+    w = null;
+  }
+  if (!w || !Number.isFinite(w.value)) return null;
+  const outcome: Outcome = isSeven(w.value) ? "hit" : Math.abs(w.value - 7) < CLOSE ? "close" : "miss";
+  return { id: m.id, tier: m.tier, name: m.name, lines: w.lines, value: w.value, shown: w.shown ?? fmt(w.value), outcome, about: ABOUT[m.id] ?? "" };
+}
+
+/** Every method that can work on this number. */
+function applicable(ctx: Ctx) {
+  return METHODS.filter((m) => tryMethod(m, ctx));
+}
+
+/**
+ * The super over: after a not-Thala minute, try every remaining method on the same number,
+ * still complex to simple, all the way to the end, then report how many reached 7.
+ */
+export function superOver(run: Run): Run {
+  if (run.won || run.superOver) return run;
+  const ctx = context(run.N);
+  const rand = rng(hash(`${run.input.toLowerCase()}|super-over`));
+  const tried = new Set(run.steps.map((s) => s.id));
+  const extra: Step[] = [];
+  for (const tier of LADDER) {
+    const pool = METHODS.filter((m) => m.tier === tier && !tried.has(m.id))
+      .map((m) => ({ m, key: Math.pow(rand(), 1 / (m.weight ?? 1)) }))
+      .sort((x, y) => y.key - x.key);
+    for (const { m } of pool) {
+      const step = tryMethod(m, ctx);
+      if (step) extra.push(step);
+    }
+  }
+  // The super over plays every remaining method, then counts how many reached 7.
+  const hits = extra.filter((s) => s.outcome === "hit");
+  const steps = [...run.steps, ...extra];
+  const won = hits.length > 0;
+  const pick = (list: string[]) => list[Math.floor(rand() * list.length)];
+  const image = !won ? "memes/lose-1" : rand() < PHOTO_SHARE ? `photos/${pick(PHOTOS.map((p) => p.file))}` : pick(WIN_MEMES);
+  return {
+    ...run,
+    steps,
+    planned: run.steps.length + extra.length,
+    won,
+    hit: won ? hits[0] : undefined,
+    cricket: won ? undefined : cricketerFor(steps.map((s) => s.value)),
+    image,
+    credit: creditFor(image),
+    superOver: { from: run.steps.length, total: steps.length, hits },
+    remaining: 0,
   };
 }

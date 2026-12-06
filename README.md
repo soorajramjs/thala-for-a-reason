@@ -53,6 +53,7 @@ Most people never meet Kaprekar's constant, Euler's bridges, the birthday parado
   - **Seven Bridges of Königsberg:** Euler proved the walk impossible in 1736, and invented graph theory doing it.
   - **Harmonic series:** 1 + 1/2 + 1/3 + … grows forever, but needs 616 terms just to pass 7.
 - **Nothing is faked.** Every number is computed, so anyone can check it. Where a famous problem needs bending, the assumption is stated openly.
+- **Keep going: the super over.** After a not-Thala minute you can play every remaining method on the same number, at speed. If any reach 7, it's *Thala on appeal* ("10 of 88 ways"). If none do, Doordarshan closes for the night: *आज का प्रसारण यहीं समाप्त होता है*. That's rare: only 8 numbers from 1 to 3,000 (2, 1674, 1746, 2052, 2189, 2220, 2406, 2550) survive every method.
 - **Even a miss teaches.** The not-Thala ending lists the theorems you met, and the full list of methods tried folds open below it.
 
 ## Why open source
@@ -91,6 +92,7 @@ The joke only works if the maths is real. Anyone can open `src/engine/methods.ts
 | **89 plain-English maths notes.** One per method, from Euler's totient to happy numbers | **Complex to simple.** Famous theorems first, counting letters last |
 | **89 real methods on one number.** Goldbach, Legendre, Wilson, partitions, Josephus, Collatz, Taylor series, Ramanujan's 1729 | **Not-Thala ending.** Colour bars, "Despite all this…", your closest number and the cricketer who wore it |
 | **A 1991 living room.** Rabbit-ear antenna, crochet doily, plastic flowers, THALATRON plate | **Knobs that work.** Channel replays the run; volume turns on the beeps and the 1 kHz test tone |
+| **Super over.** "Keep going?" plays all the remaining methods after a miss: Thala on appeal, or the broadcast closes for the night | **Rotating winners.** Weighted picks, so 50 different methods share the wins |
 | **Share links that replay.** `/?q=your input` plays the same run for a friend | **Share card.** A 1200×630 image for WhatsApp and X, drawn per result |
 | **File-photo inset.** A Dhoni photo in the corner of the bulletin, changing as the methods run | **Photo or meme.** Wins show a meme, or a credited Dhoni photo about 40% of the time |
 

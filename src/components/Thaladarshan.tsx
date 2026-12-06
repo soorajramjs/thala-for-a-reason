@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { buildRun, creditFor, despiteList, LADDER, MAX_INPUT, type Run, type Step } from "@/engine/run";
+import { buildRun, creditFor, despiteList, LADDER, MAX_INPUT, superOver, type Run, type Step } from "@/engine/run";
 import { Antenna, Doily, Vase } from "./SetPieces";
 import ShareBar from "./ShareBar";
 import { useBeeper } from "./useBeeper";
@@ -82,14 +82,14 @@ export default function Thaladarshan({ initial }: { initial: string }) {
   // The minute: one clock drives every step.
   useEffect(() => {
     if (phase !== "running" || !run) return;
-    const end = run.won ? (run.steps.length - 1) * per + per * 0.75 : run.steps.length * per;
+    const end = run.superOver ? run.steps.length * per : run.won ? (run.steps.length - 1) * per + per * 0.75 : run.steps.length * per;
     const began = performance.now() - t;
     let raf = 0;
     const tick = () => {
       const now = Math.min(performance.now() - began, end);
       setT(now);
       if (now >= end) {
-        if (run.won) later(() => setPhase("won"), HIT_PAUSE);
+        if (run.won) later(() => setPhase("won"), run.superOver ? 600 : HIT_PAUSE);
         else setPhase("lost");
         return;
       }
@@ -116,6 +116,19 @@ export default function Thaladarshan({ initial }: { initial: string }) {
     if (phase === "poweron") lastBeep.current = -1;
   }, [phase, beep]);
 
+  // "Keep going": play every remaining method on the same number, faster, then give the verdict.
+  const keepGoing = () => {
+    if (!run) return;
+    const ext = superOver(run);
+    const fast = Math.min(MINUTE / Math.max(ext.planned, 1), 3500);
+    clearTimers();
+    setShowWorking(false);
+    setRun(ext);
+    setT(ext.superOver!.from * fast);
+    setPhase("running");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const skip = () => {
     if (!run) return;
     clearTimers();
@@ -126,7 +139,12 @@ export default function Thaladarshan({ initial }: { initial: string }) {
   const current = run && idx >= 0 ? run.steps[idx] : null;
   const insetSrc = run?.inset.length ? run.inset[Math.floor(Math.max(idx, 0) / 4) % run.inset.length] : "";
   const staticOn = phase === "running" && current?.outcome === "close" && frac > 0.55;
-  const elapsed = phase === "lost" ? MINUTE : phase === "won" && run ? (run.steps.length - 1) * per + per * 0.75 : t;
+  const elapsed =
+    phase === "lost" ? (run?.superOver ? run.steps.length * per : MINUTE)
+    : phase === "won" && run ? (run.superOver ? run.steps.length * per : (run.steps.length - 1) * per + per * 0.75)
+    : t;
+  const inSuperOver = !!run?.superOver && (phase !== "running" || idx >= run.superOver.from);
+  const hitIndex = run?.hit ? run.steps.indexOf(run.hit) + 1 : 0;
 
   const visible = useMemo(() => {
     if (!run) return [];
@@ -179,6 +197,7 @@ export default function Thaladarshan({ initial }: { initial: string }) {
                   <header className="strap">
                     <span className="strap-logo" lang="hi">थलादर्शन समाचार</span>
                     <span className="strap-q">Is “{run.input}” Thala?</span>
+                    {inSuperOver && <span className="strap-so">सुपर ओवर · SUPER OVER</span>}
                     <span className="strap-clock">{clock(elapsed)}</span>
                   </header>
                   <div className="bulletin-body">
@@ -194,7 +213,13 @@ export default function Thaladarshan({ initial }: { initial: string }) {
                       {visible.map(({ s, chars, done }, i) => {
                         let left = chars;
                         return (
-                          <article key={s.id} className={`entry ${done ? s.outcome : "working"}`} title={s.about}>
+                          <div key={s.id} className="entry-wrap">
+                          {run.superOver && i === run.superOver.from && (
+                            <div className="so-divider">
+                              सुपर ओवर · SUPER OVER: all {run.superOver.total - run.superOver.from} remaining methods on {run.N.toLocaleString("en-IN")}
+                            </div>
+                          )}
+                          <article className={`entry ${done ? s.outcome : "working"}`} title={s.about}>
                             <div className="entry-head">
                               <span className="entry-n">{pad2(i + 1)}</span>
                               <span className="entry-tier">{s.tier}</span>
@@ -208,6 +233,7 @@ export default function Thaladarshan({ initial }: { initial: string }) {
                             })}
                             {done && s.outcome === "close" && <div className="entry-note">Umpire’s call. Close is not 7.</div>}
                           </article>
+                          </div>
                         );
                       })}
                     </div>
@@ -255,8 +281,8 @@ export default function Thaladarshan({ initial }: { initial: string }) {
                   <img src={`/${run.image}.jpg`} alt={run.credit ? "MS Dhoni" : "Thala meme"} />
                   {run.credit && <span className="credit">{run.credit}</span>}
                   <div className="final-band">
-                    <span lang="hi">थला, किसी कारण से।</span>
-                    <b>Thala for a reason.</b>
+                    <span lang="hi">{run.superOver ? "थला, अपील पर।" : "थला, किसी कारण से।"}</span>
+                    <b>{run.superOver ? `Thala on appeal: ${run.superOver.hits.length} of ${run.superOver.total} ways.` : "Thala for a reason."}</b>
                   </div>
                 </div>
               )}
@@ -267,10 +293,10 @@ export default function Thaladarshan({ initial }: { initial: string }) {
                     {Array.from({ length: 7 }, (_, i) => <i key={i} />)}
                   </div>
                   <div className="sorry">
-                    <div className="sorry-hi" lang="hi">रुकावट के लिए खेद है</div>
+                    <div className="sorry-hi" lang="hi">{run.superOver ? "आज का प्रसारण यहीं समाप्त होता है" : "रुकावट के लिए खेद है"}</div>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/${run.image}.jpg`} alt="Not Thala meme" />
-                    <div className="sorry-en">Not Thala. Maybe that is also for a reason.</div>
+                    <div className="sorry-en">{run.superOver ? `Despite all ${run.superOver.total} ways: not Thala. Today's broadcast ends here.` : "Not Thala. Maybe that is also for a reason."}</div>
                   </div>
                 </div>
               )}
@@ -338,8 +364,14 @@ export default function Thaladarshan({ initial }: { initial: string }) {
 
         {phase === "won" && run?.hit && (
           <div className="verdict won">
-            <h2>Thala for a reason.</h2>
-            <p className="how-label">How “{run.input}” reached 7 (method {run.steps.length} of {run.planned})</p>
+            <h2>{run.superOver ? "Thala, on appeal." : "Thala for a reason."}</h2>
+            {run.superOver && (
+              <p>
+                The first {run.superOver.from} methods said no. The super over tried {run.superOver.total - run.superOver.from} more, and{" "}
+                <b>{run.superOver.hits.length}</b> of them turned {run.N.toLocaleString("en-IN")} into 7. The third umpire has reviewed the footage: Thala, but only just.
+              </p>
+            )}
+            <p className="how-label">How “{run.input}” {run.superOver ? "first" : ""} reached 7 (method {hitIndex} of {run.planned})</p>
             <div className="how">
               <div className="how-origin">
                 {run.origin.map((l, i) => <div key={i} className="how-line">{l}</div>)}
@@ -354,7 +386,10 @@ export default function Thaladarshan({ initial }: { initial: string }) {
                 <p>{run.hit.about}</p>
               </div>
             )}
-            {run.steps.length > 1 && <Tried steps={run.steps.slice(0, -1)} label={`Before that, ${run.steps.length - 1} method${run.steps.length === 2 ? "" : "s"} missed. The maths behind each`} />}
+            {run.superOver && run.superOver.hits.length > 1 && (
+              <Tried steps={run.superOver.hits.slice(1)} label={`The other ${run.superOver.hits.length - 1} way${run.superOver.hits.length === 2 ? "" : "s"} that also reached 7`} />
+            )}
+            {hitIndex > 1 && <Tried steps={run.steps.slice(0, hitIndex - 1)} label={`Before that, ${hitIndex - 1} method${hitIndex === 2 ? "" : "s"} missed. The maths behind each`} />}
             <ShareBar run={run} />
             <button className="linklike" onClick={() => setShowWorking((v) => !v)}>
               {showWorking ? "Back to the meme" : "See the full working on screen"}
@@ -364,10 +399,24 @@ export default function Thaladarshan({ initial }: { initial: string }) {
 
         {phase === "lost" && run && (
           <div className="verdict lost">
-            <h2>Not Thala.</h2>
-            <p>
-              “{run.input}” is {run.N.toLocaleString("en-IN")}. Despite {despiteList(run.steps)}, {run.N.toLocaleString("en-IN")} would not become 7. This is not Thala. Maybe that is also for a reason.
-            </p>
+            <h2>{run.superOver ? "Not Thala. Not by any means." : "Not Thala."}</h2>
+            {run.superOver ? (
+              <p>
+                We tried every single way we know: all {run.superOver.total} of them, from {run.steps[0].name.split(/[:(]/)[0].trim()} to{" "}
+                {run.steps[run.steps.length - 1].name.split(/[:(]/)[0].trim()}. {run.N.toLocaleString("en-IN")} refused to become 7 every time.
+                The third umpire has gone home, the commentators have run out of words, and Doordarshan has switched to the night test card.
+              </p>
+            ) : (
+              <p>
+                “{run.input}” is {run.N.toLocaleString("en-IN")}. Despite {despiteList(run.steps)}, {run.N.toLocaleString("en-IN")} would not become 7. This is not Thala. Maybe that is also for a reason.
+              </p>
+            )}
+            {!run.superOver && run.remaining > 0 && (
+              <div className="keep-going">
+                <button onClick={keepGoing}>Keep going? Play the super over</button>
+                <span>All {run.remaining} other methods we know, complex to simple, at speed. If any of them makes {run.N.toLocaleString("en-IN")} into 7, it’s Thala on appeal.</span>
+              </div>
+            )}
             {run.cricket && (
               <p className="cricket">
                 Closest we got: <b>{run.cricket.number}</b>. {run.cricket.text}
@@ -384,7 +433,7 @@ export default function Thaladarshan({ initial }: { initial: string }) {
                   </p>
                 ))}
             </div>
-            <Tried steps={run.steps} label={`All ${run.steps.length} methods, and the maths behind each`} />
+            <Tried steps={run.steps} label={`All ${run.steps.length} methods tried, and the maths behind each`} />
             <ShareBar run={run} />
             <button className="linklike" onClick={() => setShowWorking((v) => !v)}>
               {showWorking ? "Back to the interruption" : "See the full working on screen"}
