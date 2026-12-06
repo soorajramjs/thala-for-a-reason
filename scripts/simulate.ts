@@ -43,4 +43,6 @@ console.log(`not Thala: ${lose} (${pct(lose)})`);
 console.log(`hit step: median ${hitStep[Math.floor(hitStep.length / 2)]}, quartiles ${hitStep[Math.floor(hitStep.length / 4)]}–${hitStep[Math.floor((hitStep.length * 3) / 4)]}`);
 console.log(`hits by tier: ${JSON.stringify(Object.fromEntries([...tierHits].sort()))}`);
 console.log(`umpire's calls shown: ${closeCount}`);
-console.log(`top hitting methods: ${[...hitBy].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => `${k}:${v}`).join(", ")}`);
+const wins = [...hitBy.values()].reduce((a, b) => a + b, 0);
+console.log(`different winning methods: ${hitBy.size}; the most common wins ${(([...hitBy.values()].sort((a, b) => b - a)[0] / wins) * 100).toFixed(1)}% of the time`);
+console.log(`top hitting methods: ${[...hitBy].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, v]) => `${k}:${v}`).join(", ")}`);

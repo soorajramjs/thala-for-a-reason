@@ -36,7 +36,7 @@ export interface Run {
 }
 
 /** How many methods each tier gets per run. Tuned with scripts/simulate.ts for a ~25–30% "not Thala" rate. */
-export const PER_TIER: Record<Tier, number> = { A: 3, B: 4, C: 4, D: 4, E: 4 };
+export const PER_TIER: Record<Tier, number> = { A: 3, B: 3, C: 4, D: 4, E: 5 };
 /** Complex to simple: famous problems first, counting letters last. */
 export const LADDER: Tier[] = ["E", "D", "C", "B", "A"];
 export const CLOSE = 0.05; // within this of 7 is "umpire's call", never a hit
@@ -122,7 +122,12 @@ export function buildRun(input: string): Run {
   }
 
   for (const tier of ladder.length ? [] : LADDER) {
-    const pool = shuffle(METHODS.filter((m) => m.tier === tier), rand);
+    // Weighted shuffle: every method can be picked, but ones that land on 7 too easily come up less,
+    // so wins rotate across many different theorems.
+    const pool = METHODS.filter((m) => m.tier === tier)
+      .map((m) => ({ m, key: Math.pow(rand(), 1 / (m.weight ?? 1)) }))
+      .sort((x, y) => y.key - x.key)
+      .map((x) => x.m);
     let taken = 0;
     for (const m of pool) {
       if (taken >= PER_TIER[tier]) break;

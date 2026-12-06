@@ -23,6 +23,7 @@ No API keys and no database. All the maths runs in the browser; the share card i
 ## Tuning the joke
 
 - `LADDER` in `src/engine/run.ts` sets the order (today complex to simple: E, D, C, B, A). `PER_TIER` sets how many methods each tier gets per run; fewer methods means more "not Thala".
+- A method can carry a `weight` (default 1). Lower it for methods that land on 7 too easily, so wins keep rotating. `scripts/simulate.ts` reports how many different methods win and the biggest single share; today 50 different winners, none above 6%.
 - After any change, run `npx tsx scripts/simulate.ts`. Today it gives about **28% not Thala**, with the median hit around step 4 of 19, mostly from famous problems.
 - To see one input's full working: `npx tsx scripts/simulate.ts "Virat Kohli"`.
 

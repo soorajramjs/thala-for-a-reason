@@ -6,6 +6,10 @@ export const PHI = (1 + Math.sqrt(5)) / 2;
 export const PI_DECIMALS =
   "14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196";
 
+// First 100 decimals of e (after "2."), checked against a high-precision series.
+export const E_DECIMALS =
+  "7182818284590452353602874713526624977572470936999595749669676277240766303535475945713821785251664274";
+
 /** Format a number for the screen: Indian digit grouping for integers, up to 3 decimals otherwise. */
 export function fmt(n: number | bigint): string {
   if (typeof n === "bigint") return n.toLocaleString("en-IN");
